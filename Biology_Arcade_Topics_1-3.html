@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology Arcade – MYP Grade 10, Topics 1–3</title>
+<style>
+:root{--ink:#16302A;--green:#1F4E3D;--mint:#E3F0E8;--leaf:#3E8E63;--sun:#F2A65A;--red:#C8553D;--card:#fff;--bg:#F4F8F5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:var(--green);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+main{max-width:920px;margin:0 auto;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{border:2px solid var(--green);background:#fff;color:var(--green);padding:8px 14px;border-radius:999px;font-weight:600;cursor:pointer;font-size:.95rem}
+.pill.on{background:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.game{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer;border:2px solid transparent;text-align:left;font:inherit;color:inherit}
+.game:hover,.game:focus{border-color:var(--leaf);outline:none}
+.game .ic{font-size:2rem}
+.game h3{margin:8px 0 4px}
+.game p{margin:0;font-size:.9rem;opacity:.8}
+.best{font-size:.8rem;color:var(--leaf);margin-top:8px;font-weight:600}
+.panel{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-top:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{background:var(--green);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:600;cursor:pointer;font-size:1rem}
+.btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
+.btn:disabled{opacity:.4;cursor:default}
+.q{font-size:1.15rem;font-weight:600;margin:14px 0}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:12px 14px;border-radius:10px;border:2px solid #cfe0d6;background:#fff;font-size:1rem;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--leaf)}
+.opt.ok{background:#DDF2E3;border-color:var(--leaf)}
+.opt.bad{background:#F8DDD6;border-color:var(--red)}
+.explain{margin-top:12px;padding:12px;border-radius:10px;background:var(--mint);font-size:.95rem}
+.bar{height:8px;background:#e5ece8;border-radius:8px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.stat{font-weight:700;color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:600px){.cards{grid-template-columns:repeat(3,1fr)}}
+.mem{min-height:92px;border-radius:12px;border:0;background:var(--green);color:#fff;font-size:.85rem;padding:8px;cursor:pointer;font-weight:600}
+.mem.up{background:#fff;color:var(--ink);border:2px solid var(--leaf)}
+.mem.done{background:#DDF2E3;color:var(--ink);border:2px solid var(--leaf);cursor:default}
+.mem.miss{background:#F8DDD6;color:var(--ink);border:2px solid var(--red)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+.bin{border:2px dashed var(--leaf);border-radius:12px;padding:10px;min-height:110px;background:#fbfdfc;cursor:pointer}
+.bin h4{margin:0 0 8px;font-size:.95rem;color:var(--green)}
+.chip{display:inline-block;padding:7px 11px;margin:4px;border-radius:999px;background:var(--mint);border:2px solid transparent;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.chip.sel{border-color:var(--sun);background:#FFF1E2}
+.chip.ok{background:#DDF2E3;border-color:var(--leaf)}
+.chip.bad{background:#F8DDD6;border-color:var(--red)}
+.pool{margin-top:12px;min-height:44px}
+.seq{list-style:none;padding:0;margin:14px 0 0}
+.seq li{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--mint);margin-bottom:8px;border:2px solid transparent}
+.seq li.ok{border-color:var(--leaf);background:#DDF2E3}
+.seq li.bad{border-color:var(--red);background:#F8DDD6}
+.seq li span{flex:1}
+.mv{border:0;background:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:1rem}
+.hint{font-size:.9rem;opacity:.75}
+.big{font-size:2.4rem;font-weight:800;color:var(--green);margin:6px 0}
+footer{text-align:center;font-size:.8rem;opacity:.6;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 Biology Arcade</h1>
+  <p>IB MYP Grade 10 · Topic 1: How is life organised? · Topic 2: How do organisms sustain themselves? · Topic 3: Chemical processes that support life</p>
+</header>
+<main id="app"></main>
+<footer>Works offline in any browser. Share this file or put it on any website.</footer>
+<script>
+"use strict";
+const TOPICS={1:"Topic 1 · Life",2:"Topic 2 · Sustaining life",3:"Topic 3 · Chemical processes",0:"All topics"};
+
+/* ---------- QUESTION BANK ---------- */
+const QUIZ=[
+// Topic 1
+[1,"Which of these is a characteristic of life (MR H GREN)?",["Water","Excretion","Temperature","Space"],1,"Water, temperature and space are conditions (WANTS). Excretion is something living things do."],
+[1,"What does the M in MR H GREN stand for?",["Movement","Metabolism","Mitosis","Mass"],1,"Metabolism: all the chemical reactions in cells, including respiration."],
+[1,"Which is a condition for life (WANTS), not a characteristic?",["Growth","Response","Nutrients","Reproduction"],2,"WANTS = Water, Air, Nutrients, Temperature, Space."],
+[1,"Breathing and respiration are…",["the same thing","different: breathing moves air, respiration releases energy in cells","both only in the lungs","both done by plants only"],1,"Breathing moves air in and out; respiration is a chemical reaction in cells."],
+[1,"Which structure do bacteria NOT have?",["Cell membrane","Ribosomes","Nucleus","Cell wall"],2,"Bacteria have loose DNA, not a nucleus."],
+[1,"Where does aerobic respiration happen?",["Ribosomes","Nucleus","Mitochondria","Cell wall"],2,"Mitochondria release energy by aerobic respiration."],
+[1,"Which structure is found in plant cells but not animal cells?",["Chloroplast","Mitochondrion","Cell membrane","Nucleus"],0,"Chloroplasts carry out photosynthesis; plant cells also have a cellulose cell wall."],
+[1,"What is the correct order, smallest first?",["cell → organelle → tissue → organ","organelle → cell → tissue → organ","tissue → cell → organ → organelle","organelle → tissue → cell → organ"],1,"Organelle → cell → tissue → organ → organ system → organism."],
+[1,"Which type of pathogen causes malaria?",["Virus","Bacterium","Fungus","Protist"],3,"Malaria is caused by a protist and spread by mosquitoes (a vector)."],
+[1,"Why don't antibiotics cure flu?",["Flu is caused by a virus","Flu is caused by a fungus","Antibiotics only work on protists","Flu is not a disease"],0,"Antibiotics kill bacteria, not viruses."],
+[1,"How does a vaccine protect you?",["It kills all bacteria in your body","It makes white blood cells produce antibodies and memory cells","It makes your skin thicker","It contains antibiotics"],1,"Memory cells make antibodies fast if the real pathogen arrives."],
+[1,"What is herd immunity?",["When animals are vaccinated","When most people are immune so the pathogen cannot spread","When you are immune for life","A type of antibiotic"],1,"It also protects people who cannot be vaccinated."],
+[1,"Salmonella and cholera mainly spread through…",["mosquitoes","contaminated food or water","direct skin contact","the air only"],1,"Cooking food well and clean water stop them."],
+[1,"Why are viruses usually not considered alive?",["They are too small to see","They have no cells and only reproduce inside a host","They are always harmful","They live in water"],1,"No cells, no metabolism of their own."],
+// Topic 2
+[2,"Compared with the nervous system, the endocrine system is…",["faster and more precise","slower, with longer-lasting effects","electrical","only for reflexes"],1,"Hormones travel in the blood: slower but longer-lasting."],
+[2,"Which gland is called the 'master gland'?",["Thyroid","Pancreas","Pituitary","Adrenal"],2,"The pituitary controls other glands."],
+[2,"Which hormone lowers blood glucose?",["Glucagon","Insulin","Adrenaline","ADH"],1,"Insulin makes cells take up glucose; the liver stores it as glycogen."],
+[2,"Glucagon makes the liver…",["store glucose as glycogen","turn glycogen back into glucose","make insulin","make urine"],1,"Glucagon raises blood glucose."],
+[2,"Type 1 diabetes is caused by…",["cells not responding to insulin","the pancreas making little or no insulin","too much glucagon","eating sugar"],1,"Treated with insulin injections."],
+[2,"Negative feedback means…",["a change is made bigger","a change is reversed back to normal","nothing changes","hormones stop working"],1,"If a level rises it is brought down; if it falls it is brought up."],
+[2,"Which is a response to being too hot?",["Shivering","Vasoconstriction","Sweating","Hairs stand up"],2,"Sweat evaporates and cools the skin."],
+[2,"In vasodilation, skin blood vessels…",["move closer to the skin","widen","narrow","disappear"],1,"They widen; they never 'move'."],
+[2,"When you are dehydrated, the pituitary releases…",["less ADH","more ADH","insulin","FSH"],1,"More ADH: kidneys reabsorb more water, so urine is small and concentrated."],
+[2,"Which hormone triggers ovulation?",["FSH","Oestrogen","LH","Progesterone"],2,"The LH surge at about day 14."],
+[2,"Which hormone maintains the uterus lining after ovulation?",["FSH","Progesterone","LH","Insulin"],1,"Made by the corpus luteum."],
+[2,"FSH is made by the…",["ovaries","pituitary gland","uterus","pancreas"],1,"FSH matures an egg in a follicle."],
+[2,"A shoot is lit from one side. Auxin…",["moves to the lit side","moves to the shaded side","is destroyed","stops being made"],1,"The shaded side grows more, so the shoot bends towards the light."],
+[2,"Roots growing downwards is…",["negative geotropism","positive geotropism","positive phototropism","negative hydrotropism"],1,"Towards gravity = positive."],
+[2,"Which plant hormone ripens fruit?",["Auxin","Ethylene","Insulin","Oestrogen"],1,"Ethylene is a gas."],
+// Topic 3
+[3,"An enzyme is a…",["biological catalyst made of protein","type of fat","hormone","cell"],0,"Biological (made by cells), catalyst (speeds up reactions), protein."],
+[3,"In the lock-and-key model, the substrate fits into the…",["nucleus","active site","cell wall","membrane"],1,"Its shape is complementary to the active site."],
+[3,"What happens to an enzyme above its optimum temperature?",["It dies","It works faster forever","Its active site changes shape (denatures)","It becomes a substrate"],2,"Enzymes are not alive, so they don't 'die'."],
+[3,"The optimum pH of pepsin (stomach) is about…",["2","7","8","12"],0,"Salivary amylase ≈ 7, trypsin ≈ 8."],
+[3,"Amylase breaks down…",["proteins","starch","lipids","DNA"],1,"Starch → maltose (sugars)."],
+[3,"Lipase breaks lipids into…",["amino acids","glucose","fatty acids and glycerol","starch"],2,""],
+[3,"Bile is…",["an enzyme","made in the liver; it emulsifies fats","made in the stomach","a hormone"],1,"Bile is not an enzyme; it also neutralises stomach acid."],
+[3,"Diffusion moves particles…",["from low to high concentration using energy","from high to low concentration, no energy needed","only in plants","only water"],1,""],
+[3,"Which process needs energy from respiration?",["Diffusion","Osmosis","Active transport","Evaporation"],2,"Low to high concentration, e.g. mineral ions into root hairs."],
+[3,"Osmosis is the movement of…",["glucose","water across a partially permeable membrane","oxygen only","enzymes"],1,""],
+[3,"Anaerobic respiration in human muscles produces…",["ethanol and carbon dioxide","lactic acid","oxygen","water and carbon dioxide"],1,"Yeast makes ethanol and CO₂."],
+[3,"Which releases the most energy?",["Aerobic respiration","Anaerobic respiration in muscles","Anaerobic respiration in yeast","They are equal"],0,""],
+[3,"When you breathe in, the diaphragm…",["relaxes and domes up","contracts and flattens","stays still","moves the ribs down"],1,"Volume rises, pressure falls, air flows in."],
+[3,"Why do villi have a huge surface area?",["To make enzymes","To absorb digested food faster","To store fat","To make bile"],1,"Also thin walls and a rich blood supply."]
+];
+
+const PAIRS={
+1:[["Metabolism","All chemical reactions in cells"],["Homeostasis","Keeping internal conditions stable"],["Excretion","Removing metabolic waste"],["Pathogen","Microorganism that causes disease"],["Vector","Animal that carries a pathogen"],["Mitochondria","Site of aerobic respiration"],["Ribosome","Makes proteins"],["Herd immunity","Most are immune, so disease can't spread"],["Antibody","Made by white blood cells to fight pathogens"],["Memory cell","Remembers a pathogen after a vaccine"]],
+2:[["Insulin","Lowers blood glucose"],["Glucagon","Raises blood glucose"],["ADH","Controls how much water the kidneys keep"],["FSH","Matures an egg in a follicle"],["LH","Triggers ovulation"],["Progesterone","Maintains the uterus lining"],["Oestrogen","Rebuilds the uterus lining"],["Adrenaline","Fight or flight"],["Auxin","Makes the shaded side of a shoot grow"],["Ethylene","Ripens fruit"],["Thyroxine","Controls metabolic rate"]],
+3:[["Enzyme","Biological catalyst made of protein"],["Active site","Where the substrate fits"],["Denatured","Active site has changed shape"],["Amylase","Starch → maltose"],["Protease","Proteins → amino acids"],["Lipase","Lipids → fatty acids + glycerol"],["Bile","Emulsifies fats"],["Osmosis","Water across a partially permeable membrane"],["Active transport","Low → high concentration, uses energy"],["Lactic acid","Product of anaerobic respiration in muscle"],["Alveoli","Gas exchange surface in lungs"]]
+};
+
+const SORTS=[
+[1,"Characteristic of life or condition for life?",{"Characteristic (MR H GREN)":["Metabolism","Reproduction","Homeostasis","Growth","Response","Excretion","Nutrition"],"Condition (WANTS)":["Water","Air","Nutrients","Temperature","Space"]}],
+[1,"Which pathogen causes it?",{"Virus":["Measles","Influenza","HIV"],"Bacterium":["Salmonella","Cholera"],"Fungus":["Athlete's foot"],"Protist":["Malaria"]}],
+[1,"Which cells have it?",{"Plant cells only":["Chloroplasts","Cellulose cell wall"],"All three (animal, plant, bacteria)":["Cell membrane","Ribosomes"],"Animal and plant, not bacteria":["Nucleus","Mitochondria"]}],
+[2,"Too hot or too cold?",{"Too hot":["Sweating","Vasodilation","Hairs lie flat"],"Too cold":["Shivering","Vasoconstriction","Hairs stand up","Little or no sweat"]}],
+[2,"Which gland makes it?",{"Pituitary":["FSH","LH","ADH","Growth hormone"],"Pancreas":["Insulin","Glucagon"],"Ovaries":["Oestrogen","Progesterone"],"Adrenal":["Adrenaline"],"Thyroid":["Thyroxine"]}],
+[2,"Nervous or endocrine system?",{"Nervous":["Electrical impulses","Very fast","Neurones","Reflexes"],"Endocrine":["Hormones","Carried in blood","Long-lasting","Puberty"]}],
+[3,"Which enzyme breaks it down?",{"Amylase":["Starch"],"Protease":["Proteins"],"Lipase":["Lipids (fats)"]}],
+[3,"Diffusion, osmosis or active transport?",{"Diffusion":["O₂ into blood in alveoli","CO₂ out of blood","High → low, no energy"],"Osmosis":["Water into root hair cells","Water across a partially permeable membrane"],"Active transport":["Mineral ions into root hairs","Low → high, uses energy"]}],
+[3,"Aerobic or anaerobic (muscle)?",{"Aerobic":["Needs oxygen","Makes CO₂ and water","Releases a lot of energy","In mitochondria"],"Anaerobic (muscle)":["No oxygen","Makes lactic acid","Releases less energy","Causes oxygen debt"]}]
+];
+
+const ORDERS=[
+[1,"How a vaccine protects you",["Vaccine with a dead or harmless pathogen is injected","White blood cells make antibodies","Memory cells remember the pathogen","Real pathogen enters the body","Antibodies are made fast: no illness"]],
+[1,"Levels of organisation (smallest first)",["Organelle","Cell","Tissue","Organ","Organ system","Organism"]],
+[2,"Negative feedback loop",["A level rises or falls","Receptor detects the change","Coordination centre (brain or gland)","Effector (muscle or gland) responds","Level returns to normal"]],
+[2,"The menstrual cycle",["Days 1–5: lining breaks down (menstruation)","Days 6–13: FSH matures an egg; oestrogen rebuilds the lining","Day 14: LH surge causes ovulation","Days 15–28: progesterone maintains the lining","No fertilisation: progesterone falls, new cycle"]],
+[2,"Blood glucose after a meal",["Glucose in the blood rises","Pancreas releases insulin","Cells take up glucose","Liver stores glucose as glycogen","Blood glucose returns to normal"]],
+[2,"Phototropism",["Light comes from one side","Auxin moves to the shaded side","Shaded side cells elongate more","Shoot bends towards the light"]],
+[3,"Lock-and-key model",["Substrate meets the enzyme","Substrate fits the complementary active site","Enzyme–substrate complex forms","Products are released","Enzyme is reused"]],
+[3,"Stages of digestion",["Ingestion","Digestion","Absorption","Assimilation","Egestion"]],
+[3,"Breathing in",["Diaphragm contracts and flattens","External intercostals lift the ribs","Volume of the chest rises","Pressure inside falls","Air flows into the lungs"]]
+];
+
+/* ---------- helpers ---------- */
+const app=document.getElementById('app');
+let topic=0;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem('bioarcade_'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('bioarcade_'+k,JSON.stringify(v));}catch(e){}}};
+const bestKey=g=>g+'_t'+topic;
+function saveBest(g,score){const b=store.get(bestKey(g));if(b===null||score>b){store.set(bestKey(g),score);return true;}return false;}
+const inTopic=t=>topic===0||t===topic;
+
+/* ---------- home ---------- */
+function home(){
+  const games=[["quiz","⚡","Quick-fire quiz","10 questions, beat the clock, learn from every answer."],
+               ["pairs","🃏","Memory match","Flip cards to match each term with its meaning."],
+               ["sort","🗂️","Sort it out","Tap an item, then tap the box it belongs in."],
+               ["order","🔢","Put it in order","Arrange the steps of a process in the right order."]];
+  app.innerHTML=`<div class="row">${[1,2,3,0].map(t=>`<button class="pill ${t===topic?'on':''}" data-t="${t}">${TOPICS[t]}</button>`).join('')}</div>
+  <div class="grid">${games.map(g=>{const b=store.get(g[0]+'_t'+topic);return `<button class="game" data-g="${g[0]}"><div class="ic">${g[1]}</div><h3>${g[2]}</h3><p>${g[3]}</p>${b!==null?`<div class="best">Best: ${b}</div>`:''}</button>`;}).join('')}</div>`;
+  app.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{topic=+b.dataset.t;home();});
+  app.querySelectorAll('.game').forEach(b=>b.onclick=()=>({quiz,pairs,sort,order})[b.dataset.g]());
+}
+function header(title,extra){return `<div class="top"><div><button class="btn ghost" id="back">← Games</button></div><div class="stat">${title} · ${TOPICS[topic]}</div><div class="stat" id="extra">${extra||''}</div></div>`;}
+function wireBack(){document.getElementById('back').onclick=()=>{clearInterval(timer);home();};}
+let timer=null;
+function finish(g,score,max,msg){
+  clearInterval(timer);
+  const nb=saveBest(g,score);
+  app.querySelector('.panel').innerHTML=`<div style="text-align:center"><p>${msg||'Finished!'}</p><div class="big">${score}${max?` / ${max}`:''}</div>${nb?'<p>🏆 New best score!</p>':''}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="again">Play again</button><button class="btn ghost" id="home2">Choose another game</button></div></div>`;
+  document.getElementById('again').onclick=()=>({quiz,pairs,sort,order})[g]();
+  document.getElementById('home2').onclick=home;
+}
+
+/* ---------- quiz ---------- */
+function quiz(){
+  const qs=shuffle(QUIZ.filter(q=>inTopic(q[0]))).slice(0,10);
+  let i=0,score=0,streak=0,time=0;
+  app.innerHTML=header('Quick-fire quiz','')+`<div class="panel"></div>`;wireBack();
+  const panel=app.querySelector('.panel');
+  function show(){
+    if(i>=qs.length) return finish('quiz',score,null,`You scored ${score} points (${qs.length} questions). Speed and streaks earn bonus points.`);
+    const q=qs[i];const order=shuffle(q[2].map((t,k)=>k));
+    time=20;
+    panel.innerHTML=`<div class="top"><span>Question ${i+1} of ${qs.length}</span><span class="stat">Score ${score} ${streak>1?'· 🔥'+streak:''}</span></div><div class="bar"><i id="tb" style="width:100%"></i></div><div class="q">${esc(q[1])}</div><div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${esc(q[2][k])}</button>`).join('')}</div><div id="ex"></div>`;
+    clearInterval(timer);
+    timer=setInterval(()=>{time--;const tb=document.getElementById('tb');if(tb)tb.style.width=(time/20*100)+'%';if(time<=0){clearInterval(timer);answer(-1);}},1000);
+    panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  }
+  function answer(k){
+    clearInterval(timer);
+    const q=qs[i];const right=k===q[3];
+    if(right){streak++;score+=10+Math.max(0,time)+(streak>2?5:0);}else streak=0;
+    panel.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q[3])b.classList.add('ok');else if(kk===k)b.classList.add('bad');});
+    document.getElementById('ex').innerHTML=`<div class="explain"><b>${right?'Correct!':(k===-1?'Time is up.':'Not quite.')}</b> ${esc(q[4]||'')}</div><div style="margin-top:12px;text-align:right"><button class="btn" id="nx">${i+1<qs.length?'Next →':'See score'}</button></div>`;
+    document.getElementById('nx').onclick=()=>{i++;show();};
+  }
+  show();
+}
+
+/* ---------- memory pairs ---------- */
+function pairs(){
+  let pool=[];[1,2,3].filter(inTopic).forEach(t=>PAIRS[t].forEach(p=>pool.push(p)));
+  const chosen=shuffle(pool).slice(0,6);
+  const cards=shuffle(chosen.flatMap((p,id)=>[{id,txt:p[0],kind:'term'},{id,txt:p[1],kind:'def'}]));
+  let open=[],matched=0,moves=0,lock=false;const start=Date.now();
+  app.innerHTML=header('Memory match','Moves: 0')+`<div class="panel"><p class="hint">Find each term and its meaning. Fewer moves = higher score.</p><div class="cards">${cards.map((c,k)=>`<button class="mem" data-k="${k}">?</button>`).join('')}</div></div>`;wireBack();
+  const btns=app.querySelectorAll('.mem');
+  btns.forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;if(lock||b.classList.contains('up')||b.classList.contains('done'))return;
+    b.classList.add('up');b.textContent=cards[k].txt;open.push(k);
+    if(open.length===2){
+      moves++;document.getElementById('extra').textContent='Moves: '+moves;
+      const [a,c]=open;
+      if(cards[a].id===cards[c].id&&a!==c){[a,c].forEach(x=>{btns[x].classList.remove('up');btns[x].classList.add('done');});open=[];matched++;
+        if(matched===chosen.length){const secs=Math.round((Date.now()-start)/1000);const score=Math.max(10,100-(moves-6)*5);setTimeout(()=>finish('pairs',score,100,`All pairs found in ${moves} moves and ${secs} seconds.`),500);}}
+      else{lock=true;[a,c].forEach(x=>btns[x].classList.add('miss'));setTimeout(()=>{[a,c].forEach(x=>{btns[x].classList.remove('up','miss');btns[x].textContent='?';});open=[];lock=false;},1000);}
+    }
+  });
+}
+
+/* ---------- sort ---------- */
+function sort(){
+  const sets=shuffle(SORTS.filter(s=>inTopic(s[0]))).slice(0,3);
+  let r=0,total=0,correct=0;
+  app.innerHTML=header('Sort it out','')+`<div class="panel"></div>`;wireBack();
+  const panel=app.querySelector('.panel');
+  function round(){
+    if(r>=sets.length) return finish('sort',Math.round(correct/total*100),100,`You placed ${correct} of ${total} items correctly (score in %).`);
+    const [t,title,groups]=sets[r];const cats=Object.keys(groups);
+    const items=shuffle(cats.flatMap(c=>groups[c].map(x=>({x,c}))));
+    let sel=null,placed=0;
+    panel.innerHTML=`<div class="top"><span>Round ${r+1} of ${sets.length}</span></div><div class="q">${esc(title)}</div><p class="hint">Tap an item, then tap the box where it belongs.</p><div class="pool">${items.map((it,k)=>`<button class="chip" data-k="${k}">${esc(it.x)}</button>`).join('')}</div><div class="bins">${cats.map((c,ci)=>`<div class="bin" data-c="${ci}"><h4>${esc(c)}</h4><div class="in"></div></div>`).join('')}</div><div id="ex"></div>`;
+    panel.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{panel.querySelectorAll('.pool .chip').forEach(x=>x.classList.remove('sel'));sel=ch;ch.classList.add('sel');});
+    panel.querySelectorAll('.bin').forEach(bin=>bin.onclick=()=>{
+      if(!sel)return;const it=items[+sel.dataset.k];const cat=cats[+bin.dataset.c];
+      const ok=it.c===cat;total++;if(ok)correct++;
+      sel.classList.remove('sel');sel.classList.add(ok?'ok':'bad');sel.onclick=null;
+      if(!ok)sel.title='Belongs in: '+it.c, sel.textContent=it.x+' → '+it.c;
+      bin.querySelector('.in').appendChild(sel);sel=null;placed++;
+      if(placed===items.length){document.getElementById('ex').innerHTML=`<div style="margin-top:12px;text-align:right"><button class="btn" id="nx">${r+1<sets.length?'Next round →':'See score'}</button></div>`;document.getElementById('nx').onclick=()=>{r++;round();};}
+    });
+  }
+  round();
+}
+
+/* ---------- order ---------- */
+function order(){
+  const sets=shuffle(ORDERS.filter(s=>inTopic(s[0]))).slice(0,3);
+  let r=0,score=0;
+  app.innerHTML=header('Put it in order','')+`<div class="panel"></div>`;wireBack();
+  const panel=app.querySelector('.panel');
+  function round(){
+    if(r>=sets.length) return finish('order',score,sets.length*10,'Points: 10 for a perfect order, fewer for each step out of place.');
+    const [t,title,steps]=sets[r];let cur=shuffle(steps);if(cur.join()===steps.join())cur=cur.slice().reverse();
+    function draw(checked){
+      panel.innerHTML=`<div class="top"><span>Round ${r+1} of ${sets.length}</span><span class="stat">Points ${score}</span></div><div class="q">${esc(title)}</div><p class="hint">Use the arrows to move each step. First step at the top.</p><ol class="seq">${cur.map((s,k)=>`<li class="${checked?(s===steps[k]?'ok':'bad'):''}"><b>${k+1}.</b><span>${esc(s)}</span>${checked?'':`<button class="mv" data-k="${k}" data-d="-1" aria-label="Move up">▲</button><button class="mv" data-k="${k}" data-d="1" aria-label="Move down">▼</button>`}</li>`).join('')}</ol><div style="text-align:right;margin-top:10px">${checked?`<div class="explain" style="text-align:left"><b>Correct order:</b> ${steps.map(esc).join(' → ')}</div><button class="btn" id="nx" style="margin-top:10px">${r+1<sets.length?'Next round →':'See score'}</button>`:'<button class="btn" id="ck">Check my order</button>'}</div>`;
+      panel.querySelectorAll('.mv').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,d=+b.dataset.d,j=k+d;if(j<0||j>=cur.length)return;[cur[k],cur[j]]=[cur[j],cur[k]];draw(false);});
+      const ck=document.getElementById('ck');if(ck)ck.onclick=()=>{const right=cur.filter((s,k)=>s===steps[k]).length;score+=Math.round(right/steps.length*10);draw(true);};
+      const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{r++;round();};
+    }
+    draw(false);
+  }
+  round();
+}
+home();
+</script>
+</body>
+</html>
